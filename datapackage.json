@@ -157,7 +157,7 @@
   "views": [
     {
       "name": "march-equinox",
-      "title": "The March equinox last fell on 21 March in 2007 and will not again this century",
+      "title": "In Universal Time, the March equinox last fell on 21 March in 2007 and will not again this century",
       "description": "Date and time of the March equinox each year, Universal Time. Each line follows every fourth year. The equinox slips about 45 minutes earlier every four years, then jumps about a day later when a century year skips its leap day, as 1800 and 1900 did, 2000 did not and 2100 will.",
       "resources": [
         "years"
