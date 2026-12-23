@@ -1,0 +1,482 @@
+{
+  "name": "equinoxes-solstices",
+  "title": "Equinox and Solstice Dates and Times, 1700-2100",
+  "description": "The March equinox last fell on 21 March in 2007 and will not do so again this century, counting in Universal Time. The date and time of every equinox, solstice, perihelion and aphelion from 1700 to 2100, with the length of each season.",
+  "keywords": [
+    "equinox dates",
+    "solstice dates",
+    "when is the spring equinox",
+    "summer solstice date and time",
+    "winter solstice date and time",
+    "first day of spring by year",
+    "perihelion and aphelion dates",
+    "length of the seasons"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "US government work, public domain in the United States (17 U.S.C. 105)",
+      "path": "https://www.law.cornell.edu/uscode/text/17/105"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Naval Observatory, Astronomical Applications Department: Earth's Seasons - Equinoxes, Solstices, Perihelion, and Aphelion",
+      "path": "https://aa.usno.navy.mil/data/Earth_Seasons"
+    },
+    {
+      "title": "US Naval Observatory: Astronomical Applications API, Earth's Seasons and Apsides",
+      "path": "https://aa.usno.navy.mil/data/api"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-23",
+    "reason": "Calculated dates for the full range the source offers, 1700 to 2100: there is nothing to add."
+  },
+  "status": "enriched",
+  "resources": [
+    {
+      "name": "events",
+      "path": "data/events.csv",
+      "title": "Every equinox, solstice, perihelion and aphelion, 1700 to 2100",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "event",
+          "date"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year (Gregorian calendar) in which the event falls."
+          },
+          {
+            "name": "event",
+            "type": "string",
+            "description": "March equinox, June solstice, September equinox, December solstice, Perihelion (Earth closest to the Sun) or Aphelion (Earth farthest from the Sun).",
+            "constraints": {
+              "enum": [
+                "March equinox",
+                "June solstice",
+                "September equinox",
+                "December solstice",
+                "Perihelion",
+                "Aphelion"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Date in Universal Time, Gregorian calendar. The local date can be a day earlier in the Americas or a day later in Asia and Australia."
+          },
+          {
+            "name": "time_ut",
+            "type": "string",
+            "description": "Time of day in Universal Time (in effect Greenwich Mean Time), 24-hour clock, to the minute.",
+            "constraints": {
+              "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "years",
+      "path": "data/years.csv",
+      "title": "March equinox and length of each season, by year, 1700 to 2100",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year (Gregorian calendar)."
+          },
+          {
+            "name": "leap_year",
+            "type": "boolean",
+            "description": "True if the year has a 29 February in the Gregorian calendar."
+          },
+          {
+            "name": "march_equinox_date",
+            "type": "date",
+            "description": "Date of the March equinox in Universal Time."
+          },
+          {
+            "name": "march_equinox_time_ut",
+            "type": "string",
+            "description": "Time of the March equinox in Universal Time, 24-hour clock, to the minute."
+          },
+          {
+            "name": "march_equinox_day",
+            "type": "number",
+            "description": "March equinox as a decimal day of March: 20.5 is noon on 20 March. Calculated by DataHub."
+          },
+          {
+            "name": "spring_days",
+            "type": "number",
+            "description": "Length of the northern spring in days: March equinox to June solstice. Calculated by DataHub."
+          },
+          {
+            "name": "summer_days",
+            "type": "number",
+            "description": "Length of the northern summer in days: June solstice to September equinox. Calculated by DataHub."
+          },
+          {
+            "name": "autumn_days",
+            "type": "number",
+            "description": "Length of the northern autumn in days: September equinox to December solstice. Calculated by DataHub."
+          },
+          {
+            "name": "winter_days",
+            "type": "number",
+            "description": "Length in days of the northern winter that starts in this year: December solstice to the next March equinox. Blank for 2100. Calculated by DataHub."
+          },
+          {
+            "name": "summer_half_days",
+            "type": "number",
+            "description": "Days from the March equinox to the September equinox (northern spring and summer). Calculated by DataHub."
+          },
+          {
+            "name": "winter_half_days",
+            "type": "number",
+            "description": "Days from the September equinox to the next March equinox (northern autumn and winter). Blank for 2100. Calculated by DataHub."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "march-equinox",
+      "title": "The March equinox last fell on 21 March in 2007 and will not again this century",
+      "description": "Date and time of the March equinox each year, Universal Time. Each line follows every fourth year. The equinox slips about 45 minutes earlier every four years, then jumps about a day later when a century year skips its leap day, as 1800 and 1900 did, 2000 did not and 2100 will.",
+      "resources": [
+        "years"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.march_equinox_day)",
+            "as": "d"
+          },
+          {
+            "calculate": "datum.yr % 4",
+            "as": "phase"
+          },
+          {
+            "calculate": "datum.phase == 0 ? 'Years divisible by 4' : 'The three years in between'",
+            "as": "kind"
+          },
+          {
+            "calculate": "floor(datum.d) + ' March ' + datum.yr + ', ' + datum.march_equinox_time_ut",
+            "as": "when"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Year",
+                  "format": "d",
+                  "tickCount": 8,
+                  "grid": false
+                },
+                "scale": {
+                  "domain": [
+                    1700,
+                    2100
+                  ],
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "d",
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    19,
+                    22
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "title": "Date of the March equinox (line = start of the day)",
+                  "values": [
+                    19,
+                    20,
+                    21,
+                    22
+                  ],
+                  "labelExpr": "datum.value + ' March'"
+                }
+              },
+              "detail": {
+                "field": "phase"
+              },
+              "color": {
+                "field": "kind",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "Years divisible by 4",
+                    "The three years in between"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": {
+                  "orient": "top",
+                  "labelLimit": 300
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "when",
+                  "title": "March equinox (Universal Time)"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == 2007"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 60,
+              "color": "#111827",
+              "opacity": 1
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "d",
+                "type": "quantitative"
+              },
+              "tooltip": [
+                {
+                  "field": "when",
+                  "title": "March equinox (Universal Time)"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == 2007"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": -10,
+              "fontSize": 12,
+              "color": "#111827",
+              "text": "2007: last on 21 March"
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "d",
+                "type": "quantitative"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "season-lengths",
+      "title": "Northern summer is now 4.7 days longer than northern winter",
+      "description": "Length of each northern-hemisphere season in days, by the year it starts. The seasons are uneven because the Earth moves fastest when it is closest to the Sun, in early January.",
+      "resources": [
+        "years"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "padding": {
+          "right": 70,
+          "left": 5,
+          "top": 5,
+          "bottom": 5
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "fold": [
+              "spring_days",
+              "summer_days",
+              "autumn_days",
+              "winter_days"
+            ],
+            "as": [
+              "k",
+              "v"
+            ]
+          },
+          {
+            "filter": "datum.yr < 2100"
+          },
+          {
+            "calculate": "toNumber(datum.v)",
+            "as": "n"
+          },
+          {
+            "calculate": "datum.k == 'spring_days' ? 'Spring' : datum.k == 'summer_days' ? 'Summer' : datum.k == 'autumn_days' ? 'Autumn' : 'Winter'",
+            "as": "season"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Year",
+                  "format": "d",
+                  "tickCount": 8,
+                  "grid": false
+                },
+                "scale": {
+                  "domain": [
+                    1700,
+                    2100
+                  ],
+                  "nice": false
+                }
+              },
+              "y": {
+                "field": "n",
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    88,
+                    95
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "title": "Length of season (days)"
+                }
+              },
+              "color": {
+                "field": "season",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "Spring",
+                    "Summer",
+                    "Autumn",
+                    "Winter"
+                  ],
+                  "range": [
+                    "#8b929d",
+                    "#111827",
+                    "#8b929d",
+                    "#111827"
+                  ]
+                },
+                "legend": null
+              },
+              "tooltip": [
+                {
+                  "field": "season",
+                  "title": "Season"
+                },
+                {
+                  "field": "yr",
+                  "title": "Starting in",
+                  "format": "d"
+                },
+                {
+                  "field": "n",
+                  "title": "Days",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr == 2099"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "fontSize": 12,
+              "clip": false
+            },
+            "encoding": {
+              "x": {
+                "field": "yr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "n",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "season"
+              },
+              "color": {
+                "field": "season",
+                "type": "nominal",
+                "legend": null
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
