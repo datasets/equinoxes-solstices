@@ -303,10 +303,13 @@
               "type": "text",
               "align": "left",
               "dx": 8,
-              "dy": -10,
+              "dy": -16,
               "fontSize": 12,
               "color": "#111827",
-              "text": "2007: last on 21 March"
+              "text": [
+                "2007: last",
+                "on 21 March"
+              ]
             },
             "encoding": {
               "x": {
